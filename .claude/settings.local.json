@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"import sys,json; d=json.loads\\(sys.stdin.read\\(\\) if sys.stdin.readable\\(\\) else '{}'\\); print\\(list\\(d.keys\\(\\)\\)[:20]\\)\")",
+      "Bash(python3 -c \" import json with open\\(r'C:\\\\Users\\\\HP\\\\riskhospital\\\\backend\\\\data\\\\seed.json'\\) as f: d = json.load\\(f\\) print\\(list\\(d.keys\\(\\)\\)\\) \")",
+      "Bash(node -e \"const d=require\\('./backend/data/seed.json'\\); console.log\\(Object.keys\\(d\\)\\);\")",
+      "Bash(fly version *)",
+      "Bash(flyctl version *)",
+      "Bash(fly apps *)",
+      "Bash(fly deploy *)",
+      "Bash(zip *)",
+      "Bash(tar *)"
+    ]
+  }
+}

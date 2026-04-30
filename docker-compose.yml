@@ -1,0 +1,68 @@
+version: '3.9'
+
+# ══════════════════════════════════════════
+#   RiskHospital — Hôpital de Fann, Dakar
+#   Docker Compose Configuration
+# ══════════════════════════════════════════
+
+services:
+
+  # ── FRONTEND (Nginx + HTML App) ──────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: riskhospital-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - riskhospital-net
+    labels:
+      - "com.riskhospital.service=frontend"
+      - "com.riskhospital.description=Interface web RiskHospital"
+
+  # ── BACKEND (Node.js API) ─────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: riskhospital-backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATA_DIR=/data
+      - FRONTEND_URL=${FRONTEND_URL:-*}
+    volumes:
+      - riskhospital-data:/data
+    networks:
+      - riskhospital-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "com.riskhospital.service=backend"
+      - "com.riskhospital.description=API REST RiskHospital"
+
+# ── VOLUMES ─────────────────────────────────
+volumes:
+  riskhospital-data:
+    name: riskhospital-data
+    driver: local
+    labels:
+      - "com.riskhospital.description=Données persistantes RiskHospital"
+
+# ── NETWORKS ────────────────────────────────
+networks:
+  riskhospital-net:
+    name: riskhospital-net
+    driver: bridge
